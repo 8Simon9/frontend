@@ -293,7 +293,7 @@ const TransactionsTable: React.FC<TransactionsTableProps> = ({
             </table>
           </div>
 
-          <div className="mt-6 flex justify-between items-center">
+          {/* <div className="mt-6 flex justify-between items-center">
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
@@ -309,7 +309,7 @@ const TransactionsTable: React.FC<TransactionsTableProps> = ({
             >
               Next
             </button>
-          </div>
+          </div> */}
         </>
       )}
 
