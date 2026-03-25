@@ -81,7 +81,8 @@ const DepositModal: React.FC<ModalProps> = ({ modal }) => {
       const price = parseFloat(cryptoPrices[selectedNetwork]);
       if (!isNaN(price) && price > 0) {
         const calculated = parseFloat(amount) / price;
-        setCryptoAmount(calculated.toFixed(8));
+        const formatted = calculated.toFixed(8).replace(/0{1,6}$/, "");
+        setCryptoAmount(formatted);
       }
     }
   }, [amount, selectedNetwork, cryptoPrices]);
@@ -142,26 +143,29 @@ const DepositModal: React.FC<ModalProps> = ({ modal }) => {
       const pairs = ["BTCUSDT", "ETHUSDT"];
       const prices: Record<string, string> = {};
 
-      for (const pair of pairs) {
-        const response = await fetch(`/api/crypto-price?code=${pair}`, {
+      // Fetch all prices in a single batch request
+      const response = await fetch(
+        `/api/crypto-price?codes=${pairs.join(",")}`,
+        {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch price for ${pair}`);
         }
+      );
 
-        const data = await response.json();
-        if (
-          data.ret === 200 &&
-          data.data.kline_list &&
-          data.data.kline_list.length > 0
-        ) {
-          const code = pair.substring(0, 3); // Extract BTC, ETH, etc.
-          prices[code] = data.data.kline_list[0].close_price;
+      if (!response.ok) {
+        throw new Error("Failed to fetch crypto prices");
+      }
+
+      const data = await response.json();
+
+      if (data.ret === 200 && data.data?.kline_list) {
+        for (const item of data.data.kline_list) {
+          if (item.kline_data && item.kline_data.length > 0) {
+            const code = item.code.substring(0, 3); // Extract BTC, ETH, etc.
+            prices[code] = item.kline_data[0].close_price;
+          }
         }
       }
 
